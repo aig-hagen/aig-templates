@@ -1,180 +1,90 @@
-\documentclass[20pt,a1paper,portrait,margin=2mm, innermargin=18mm, blockverticalspace=15mm, colspace=15mm, subcolspace=8mm]{tikzposter} 
-
-%\documentclass[20pt,a1paper,landscape,margin=2mm, innermargin=18mm, blockverticalspace=15mm, colspace=15mm, subcolspace=8mm]{tikzposter}
-
-%\documentclass[25pt,a0paper,portrait,margin=2mm, innermargin=28mm, blockverticalspace=20mm, colspace=20mm, subcolspace=10mm]{tikzposter}
-
-%\documentclass[25pt,a0paper,landscape,margin=2mm, innermargin=28mm, blockverticalspace=20mm, colspace=20mm, subcolspace=10mm]{tikzposter}
+% Example poster with the style of the Artificial Intelligence Group.
+% Choose paper size and orientation by (un)commenting one of the following lines.
+\documentclass[20pt,a1paper,portrait,margin=0mm,innermargin=20mm,blockverticalspace=15mm,colspace=15mm,subcolspace=8mm]{tikzposter}
+%\documentclass[20pt,a1paper,landscape,margin=0mm,innermargin=20mm,blockverticalspace=15mm,colspace=15mm,subcolspace=8mm]{tikzposter}
+%\documentclass[25pt,a0paper,portrait,margin=0mm,innermargin=30mm,blockverticalspace=20mm,colspace=20mm,subcolspace=10mm]{tikzposter}
+%\documentclass[25pt,a0paper,landscape,margin=0mm,innermargin=30mm,blockverticalspace=20mm,colspace=20mm,subcolspace=10mm]{tikzposter}
 
 \usepackage{aigpostersettings}
+\usepackage{amsmath,amssymb}
+\usetikzlibrary{arrows.meta,positioning}
 
-\usepackage[utf8]{inputenc}
-%\usepackage{cite}
-\usepackage{pifont}
-\usepackage{xcolor}
-\usepackage{graphicx}
-\usepackage{tikz}
-\usetikzlibrary{arrows,automata,positioning,calc,shapes,snakes}
+%=============================================================================
+\title{On the Use of Placeholder Names in Example Texts}
+\author{Some Author, Another Author}
+\institute{Artificial Intelligence Group, FernUniversität in Hagen}
 
-\usepackage{amssymb,amsthm,amsmath}
-
-\usetitlestyle{aigpostertitle1}
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-
-\title{\parbox{0.9\linewidth}{\centering Adapted Style after carefully \\ assessing posters during RATIO}}
-\institute{Artificial Intelligence Group, University of Hagen} 
-\author{Lydia Bl\"umel}
-
-
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-
-
-
-%Titlemaking
-
-
-
-%Style-Inclusion from aigpostersettings.sty (check out title options for multiple logos)
-
-
-\usecolorstyle{aigpostercolor}
-\usebackgroundstyle{aigposterback}
-\useblockstyle{aigposterblockB}
-
-
-
+%\posterlogos{\includegraphics[height=3cm]{figures/partner.png}}  % further logos
+\postercontact{firstname.lastname@fernuni-hagen.de}
+\posterevent{Conference on Example Posters 2027}
+\posterqr{https://github.com/aig-hagen}{Paper and code}
+\postermotif{argumentation}  % header pattern: argumentation, logic, beliefchange, learning, inconsistency, none
+%\posterstripe               % ochre stripe along the left edge
+%=============================================================================
 
 \begin{document}
-	
-\maketitle % See Section 4.1
-	
-	
-	
-%	\block{Abstract}{Blocktext} % See Section 4.2
-	
-	\begin{columns}
-	\column{0.35}
-	
-	\block{Example Block A}{
-	
-		
-		\begin{tikzfigure}[A tikz-picture of an AF]
-			\label{Fig1:Figure 1}
-			\begin{tikzpicture}[->,>=triangle 45,shorten >=1pt,auto,
-				thick]
-				\pgfsetlinewidth{2pt}
-				\tikzstyle{every state}=[fill=white,draw=black,text=black]
-				\node[state]   (A) {a};
-				\node[state]   (B) [right = 2.5cm of A]  {b};
-				\node[state]   (C) [above = 2.5cm of {$(A)!0.5!(B)$}] {c};
-				
-				\path (A) edge node {} (B)
-				(C) edge node {} (A)
-				(B) edge node {} (C);
-			\end{tikzpicture}
-		\end{tikzfigure}
-}
-	
-	\column{0.65}
-	
-	\block{Example Block B}{
-		Normal text.\vspace{5pt}
-		
-		
-		\begin{itemize}
-			\item an item
-		\end{itemize}
-	    
-	    \begin{description}
-	    	\item[item] description
-	    \end{description}
-    
-        \begin{enumerate}
-        	\item an enumerated item
-        \end{enumerate}
-	}
-	\end{columns}
-	
-\useblockstyleaigposterblockY	%need special macro for changing the title-color, sry
 
+\maketitle
 
-	\begin{columns} % See Section 4.4
-		\column{0.6} % See Section 4.4
-		
+\begin{columns}
+  \column{0.5}
 
-		\block{Example Block C}{ 
-			An equation
-			\begin{equation} 
-			     \Delta{esign}\quad \Longleftrightarrow\quad \bigcup_{ti}{lity}\ \cup\ Aesthetics  
-			\end{equation} 	
-		
-		
-		A table\vspace{5pt}
-	   \begin{center}	
-		\begingroup
-		\renewcommand{\arraystretch}{1.7}
-		
-		\begin{tabular}{c|c}
-			 \textbf{Column 1}  & \textbf{Column 2}	\\ \hline
-			 Entry 1 & Entry 2
-		\end{tabular}
-	\endgroup
-	\end{center}
-	\vspace{5pt}
-	   
-       A table as an \yellowhighlight{inner block}\\
-       
-       \innerblock{\centering
-       	\begin{tabular}{c | c}
-       		\textbf{Column 1}  & \textbf{Column 2}	\\ \hline
-       		Entry 1 & Entry 2 \\
-       	\end{tabular}
-       } 
-   } 
+  \nblock[lightbulb]{Motivation}{
+    Say in two or three sentences which problem you address and why it matters.
+    \begin{itemize}
+      \item Keep texts short; a poster is read from 1--2\,m distance.
+      \item Use figures instead of long explanations.
+    \end{itemize}
+  }
 
-	
- 
+  \nblock[cogs]{Approach}{
+    \begin{tikzfigure}[An abstract argumentation framework]
+      \begin{tikzpicture}[->,>={Stealth[scale=1.2]},thick,node distance=3.5cm,
+          every node/.style={circle,draw,minimum size=1.6cm}]
+        \node (a) {$a$};
+        \node (b) [right=of a] {$b$};
+        \node (c) [above=2.5cm of $(a)!0.5!(b)$] {$c$};
+        \path (a) edge (b) (b) edge (c) (c) edge (a);
+      \end{tikzpicture}
+    \end{tikzfigure}
+    \innerblock{Definition}{
+      An argumentation framework is a pair $F=(A,R)$ with a finite set of arguments $A$
+      and an attack relation $R\subseteq A\times A$.
+    }
+  }
 
+  \column{0.5}
 
+  \nblock[chart-bar]{Results}{
+    \begin{center}
+      \begin{tabular}{lcc}
+        \toprule
+        Semantics & Credulous & Skeptical \\
+        \midrule
+        grounded & P & P \\
+        preferred & NP-complete & $\Pi_2^P$-complete \\
+        \bottomrule
+      \end{tabular}
+    \end{center}
+  }
 
-		
-\column{0.4}
-		
-		
+  \keyblock{Key result}{
+    State the main message of the poster in one or two sentences.
+  }
 
+  \nblock[flag-checkered]{Conclusion}{
+    \begin{itemize}
+      \item Summary of the contribution.
+      \item Open questions and future work.
+    \end{itemize}
+  }
 
-\block{Block D}{
-	For discussing "fancy" stuff formats like
-\begin{itemize}	
-	\item[\ding{228}] cooler itemize versions
-\end{itemize}
-
-Btw imho varying block styles help with readability and make things look less monochrome=boring,
-use as u see fit
-}
-
-\useblockstyleaigposterblockB
-
-\block{TODO}{
-	
-	\begin{itemize}	
-		\item edit blockstyle (requests?)
-		\item fix blockstylecommand for style switch
-		\item edit highlight-options
-		\item \yellowhighlight{add working referencing solution}
-		\item add examples for manipulating positioning 
-		\item fix multiple logo solutions and title format choice
-		\item edit title text format (more bf for title, textwidth)
-		\item color itemize symbols
-	\end{itemize}
-}
-
-%Contact block, may want to include references or a QR-Code for building or?
-\block[roundedcorners=5]{}{
-\textbf{Contact me} lydia.bluemel@fernuni-hagen.de\\
-   or via Teams
-}
-
+  \nblock[book]{References}{
+    \small
+    [1] P.\,M.\ Dung. On the acceptability of arguments and its fundamental role in
+    nonmonotonic reasoning, logic programming and n-person games.
+    \emph{Artificial Intelligence} 77(2):321--357, 1995.
+  }
 \end{columns}
 
 \end{document}

@@ -1,13 +1,11 @@
 %*******************************************************************************
-%  AIGpaper.cls
+%  AIGreview.cls
 %
-%  LaTeX document class for seminar papers, proposals, bachelor's theses, and
-%  master's theses written at the Artificial Intelligence Group.
+%  LaTeX document class for peer reviews of seminar papers written by students
+%  in seminars of the Artificial Intelligence Group, FernUniversitaet in Hagen.
 %
-% Adopted from the WeSTThesis.cls template.
-%
-% Version:  v1.8
-% Date:     2025/05/23
+% Version:  v1.1
+% Date:     2026/12/15
 % License:  CC BY 4.0
 %
 %*******************************************************************************
@@ -16,7 +14,7 @@
 %--- Identification ------------------------------------------------------------
 
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesClass{AIGSeminarReview}[2025/05/23 v1.0 at the Artificial Intelligence Group, FernUniversität in Hagen.]
+\ProvidesClass{AIGreview}[2026/12/15 v1.1 Peer review of seminar papers, Artificial Intelligence Group, FernUniversitaet in Hagen]
 
 
 \LoadClass[11pt,a4paper,fancyheader,sfdefaults=false]{scrartcl}
@@ -54,18 +52,13 @@
 % redefine \maketitle
 \renewcommand{\maketitle}{
 \begin{center}
-	\newif\ifenglish
 	\renewcommand{\arraystretch}{.8}
 	%\noindent\rule{\textwidth}{0.4pt} 
 	\begin{minipage}{.5\textwidth}
 		\includegraphics[height=1.0cm]{figures/Uni_hagen_logo.png}\\[0.1cm]
 		%\noindent\rule{\textwidth}{0.4pt} 
 		\begin{footnotesize}
-			\ifenglish%
-			Faculty of Mathematics and Computer Science
-			\else
-			Fakultät für Mathematik und Informatik
-			\fi
+			Department of Mathematics and Computer Science
 		\end{footnotesize}
 	\end{minipage}%
 	\hfill%
@@ -74,11 +67,7 @@
 		\includegraphics[height=1.085cm]{figures/logoaig2025_transparent.png}\\[0.1cm]
 		%\noindent\rule{\textwidth}{0.4pt} 
 		\begin{footnotesize}
-			\ifenglish%
 			Artificial Intelligence Group
-			\else
-			Artificial Intelligence Group
-			\fi
 		\end{footnotesize}
 	\end{minipage}
 \end{center}

@@ -1,80 +1,93 @@
-%%% Choose between 16:9 and 4:3 format by commenting out/uncommenting one of the following lines:
+% Example talk with the beamer theme of the Artificial Intelligence Group.
+% Choose 16:9 (default) or 4:3 by (un)commenting one of the following lines:
 \documentclass[aspectratio=169]{beamer} % 16:9
-% \documentclass{beamer} % 4:3
+%\documentclass{beamer}                 % 4:3
 
-%=========================================================================================================================
+\usepackage[utf8]{inputenc}
+\usepackage[english]{babel}
+\usepackage{booktabs}  % nicer tables
 
-\usepackage[english]{babel}     % English language
-\usepackage[latin1]{inputenc}   % Input encoding
-\usepackage{tikz}               % For creating graphics
-\usepackage{url}                % For including urls
-\usepackage{tabularx}           % For better tables
+\usetheme{aig}
 
-\usetheme{aig}                  % Set beamer theme
-
-%=========================================================================================================================
+%=============================================================================
 \title{AIG Beamer Template}
-
-\author[S. Author]{Some Author}
-\institute{Artificial Intelligence Group,\\
-University of Hagen, Germany}
+\subtitle{Oberseminar of the Artificial Intelligence Group}
+\author[S.\ Author]{Some Author}
+\institute{Artificial Intelligence Group, FernUniversität in Hagen}
 \date{\today}
-%=========================================================================================================================
-\logo{\includegraphics[width=3cm]{figures/logoaig2025_transparent.png}}
-%=========================================================================================================================
+%=============================================================================
 
 \begin{document}
 
-%=========================================================================================================================
-
-\begin{frame}
+\begin{frame}[plain,noframenumbering]
   \titlepage
 \end{frame}
-\nologo
 
-\section{Section}
+\begin{frame}{Outline}
+  \tableofcontents
+\end{frame}
+
+\section{Basics}  % each section starts with a section page
+
+\begin{frame}{Lists and highlighting}
+  \begin{itemize}
+    \item Frame titles are short and say what the frame is about.
+    \item Use \highlight{highlighting} sparingly, also in formulas:
+      $\highlight{a} + \highlight[aigyellow!30]{b} = c$.
+      \begin{itemize}
+        \item Second level items use dashes.
+      \end{itemize}
+    \item \alert{Alerted text} for the most important point.
+  \end{itemize}
+  \pause
+  Content after \texttt{\textbackslash pause} appears with the next click.
+\end{frame}
 
 \begin{frame}{Blocks}
-    \begin{block}{Block}
-        This is a regular block.
-        \begin{itemize}
-            \item This is an item in a block.
-        \end{itemize}
-    \end{block}
-    
-    \begin{alertblock}{Block}
-        This is an alert block.
-        \begin{itemize}
-            \item This is an item in an alert block.
-        \end{itemize}
-    \end{alertblock}
-    
-    \begin{exampleblock}{Block}
-        This is an example block.
-        \begin{itemize}
-            \item This is an item in an example block.
-        \end{itemize}
-    \end{exampleblock}
+  \begin{block}{Block}
+    This is a regular block.
+  \end{block}
+  \begin{alertblock}{Alert block}
+    This is an alert block for warnings or open problems.
+  \end{alertblock}
+  \begin{exampleblock}{Example block}
+    This is an example block.
+  \end{exampleblock}
 \end{frame}
 
+\section{Formal content}
 
-\subsection{Subsection}
-
-\begin{frame}{Highlighting Text}
-    We can \highlight{highlight} text. There are also a \darkhighlight{darker} option, and a \yellowhighlight{yellow} option.\\
-    The same options are also available in math mode: $\mathhighlight{a} + \darkmathhighlight{b} = \yellowmathhighlight{c}$
+\begin{frame}{Definitions and theorems}
+  \begin{definition}
+    An argumentation framework is a pair $F=(A,R)$ with a finite set of arguments $A$
+    and an attack relation $R\subseteq A\times A$.
+  \end{definition}
+  \begin{theorem}
+    Every argumentation framework has exactly one grounded extension.
+  \end{theorem}
+  \begin{example}
+    $F=(\{a,b\},\{(a,b)\})$ has the grounded extension $\{a\}$.
+  \end{example}
 \end{frame}
 
+\begin{frame}{Tables}
+  \centering
+  \begin{tabular}{lcc}
+    \toprule
+    Semantics & Credulous & Skeptical \\
+    \midrule
+    grounded & P & P \\
+    preferred & NP-complete & $\Pi_2^P$-complete \\
+    \bottomrule
+  \end{tabular}
+\end{frame}
 
 \appendix
+\section*{Appendix}
 
-\section{Appendix}
-
-\begin{frame}{Appendix}
-    This is an appendix.
-    \begin{itemize}
-        \item Page numbers start from the beginning.
-    \end{itemize}
+\begin{frame}{Backup slide}
+  Frames after \texttt{\textbackslash appendix} are not counted in the frame numbers
+  and the progress bar.
 \end{frame}
 
 \end{document}

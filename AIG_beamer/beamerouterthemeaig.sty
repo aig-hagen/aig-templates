@@ -1,0 +1,54 @@
+% beamerouterthemeaig.sty - frame title, progress bar and footline of the AIG
+% beamer theme
+% Artificial Intelligence Group, FernUniversitaet in Hagen
+% Date:     2026/12/16
+% License:  CC BY 4.0
+\mode<presentation>
+
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{headline}{}
+
+% thin line below the frame title that fills up with the progress of the talk
+\newcommand\aig@progressbar{%
+  \begingroup
+    \dimen2=\dimexpr\paperwidth-\beamer@leftmargin-\beamer@rightmargin\relax
+    \dimen0=\dimen2
+    \ifnum\inserttotalframenumber>0
+      \ifnum\insertframenumber<\inserttotalframenumber
+        \dimen0=\dimexpr\dimen2*\insertframenumber/\inserttotalframenumber\relax
+      \fi
+    \fi
+    \usebeamercolor{progress bar}%
+    \rlap{\textcolor{progress bar.bg}{\rule{\dimen2}{1pt}}}%
+    \textcolor{progress bar.fg}{\rule{\dimen0}{1pt}}%
+  \endgroup}
+
+% frame title: bold, left-aligned on white, followed by the progress bar
+\setbeamertemplate{frametitle}{%
+  \nointerlineskip
+  \begin{beamercolorbox}[wd=\paperwidth,leftskip=\beamer@leftmargin,
+      rightskip=\beamer@rightmargin plus 1fil]{frametitle}%
+    \vskip1.2ex
+    \usebeamerfont{frametitle}\insertframetitle\par
+    \ifx\insertframesubtitle\@empty\else
+      {\usebeamerfont{framesubtitle}\usebeamercolor[fg]{framesubtitle}\insertframesubtitle\par}%
+    \fi
+    \vskip0.5ex
+    \noindent\aig@progressbar\par
+  \end{beamercolorbox}%
+  \vskip1.5ex}
+
+% footline: author and short title on the left, frame number and logo on the right
+\setbeamertemplate{footline}{%
+  \hbox to\paperwidth{%
+    \hspace*{\beamer@leftmargin}%
+    \usebeamerfont{footline}\usebeamercolor[fg]{footline}%
+    \insertshortauthor\ \textbullet\ \insertshorttitle
+    \hfill
+    \insertframenumber\,/\,\inserttotalframenumber
+    \hspace{0.3cm}%
+    \raisebox{-0.12cm}{\includegraphics[height=0.38cm]{figures/logoaig2025_transparent.png}}%
+    \hspace*{\beamer@rightmargin}}%
+  \vskip1.2ex}
+
+\mode<all>

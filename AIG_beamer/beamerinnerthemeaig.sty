@@ -1,0 +1,84 @@
+% beamerinnerthemeaig.sty - title page, section pages, blocks and lists of the
+% AIG beamer theme
+% Artificial Intelligence Group, FernUniversitaet in Hagen
+% Date:     2026/12/16
+% License:  CC BY 4.0
+\mode<presentation>
+
+\RequirePackage{tcolorbox}
+
+% covered content (\pause, \onslide) is invisible
+\setbeamercovered{invisible}
+
+% title page: logos, title, separator line, author, institute, date
+\setbeamertemplate{title page}{%
+  \vbox to 0.92\textheight{%
+    \hbox to\textwidth{%
+      \includegraphics[height=0.75cm]{figures/Uni_hagen_logo.png}\hfill
+      \includegraphics[height=0.8cm]{figures/logoaig2025_transparent.png}}%
+    \vfill
+    {\raggedright
+      {\usebeamerfont{title}\usebeamercolor[fg]{title}\inserttitle\par}%
+      \ifx\insertsubtitle\@empty\else
+        \vskip0.4em{\usebeamerfont{subtitle}\usebeamercolor[fg]{subtitle}\insertsubtitle\par}%
+      \fi
+      \vskip0.6em
+      {\usebeamercolor[fg]{title separator}\rule{0.35\textwidth}{1.5pt}\par}%
+      \vskip0.8em
+      {\usebeamerfont{author}\usebeamercolor[fg]{author}\insertauthor\par}%
+      \vskip0.2em
+      {\usebeamerfont{institute}\usebeamercolor[fg]{institute}\insertinstitute\par}%
+      \vskip0.6em
+      {\usebeamerfont{date}\usebeamercolor[fg]{date}\insertdate\par}%
+    }%
+    \vfill}}
+
+% section page: large number and title; shown automatically for each section
+\setbeamertemplate{section page}{%
+  \vbox to 0.9\textheight{\vfill
+    {\raggedright
+      {\usebeamerfont{section number}\usebeamercolor[fg]{section number}\insertsectionnumber\par}%
+      \vskip0.2em
+      {\usebeamerfont{section title}\usebeamercolor[fg]{section title}\insertsectionhead\par}%
+      \vskip0.6em
+      {\usebeamercolor[fg]{title separator}\rule{0.35\textwidth}{1.5pt}\par}}%
+    \vfill}}
+\AtBeginSection[]{%
+  \begin{frame}[plain,noframenumbering]
+    \sectionpage
+  \end{frame}}
+
+% table of contents
+\setbeamertemplate{section in toc}[sections numbered]
+\setbeamertemplate{subsection in toc}{%
+  \leavevmode\leftskip=1.5em\textcolor{aiggray}{\inserttocsubsection}\par}
+
+% lists: simple bullets and dashes
+\setbeamertemplate{itemize item}{\small\raise0.15ex\hbox{\textbullet}}
+\setbeamertemplate{itemize subitem}{\small\textendash}
+\setbeamertemplate{itemize subsubitem}{\small\textperiodcentered}
+\setbeamertemplate{enumerate item}{\insertenumlabel.}
+
+% blocks: light background with a coloured bar on the left
+% \aig@blockbegin{<colour suffix>}
+\newcommand\aig@blockbegin[1]{%
+  \par\vskip\medskipamount
+  \usebeamercolor{block bar#1}\colorlet{aig@bar}{block bar#1.fg}%
+  \usebeamercolor{block body#1}\colorlet{aig@back}{block body#1.bg}%
+  \usebeamercolor{block title#1}\colorlet{aig@title}{block title#1.fg}%
+  \begin{tcolorbox}[colback=aig@back,colframe=aig@bar,boxrule=0pt,leftrule=2.5pt,
+      arc=0pt,outer arc=0pt,left=6pt,right=6pt,top=4pt,bottom=4pt,
+      before skip=0pt,after skip=0pt]
+  \ifx\insertblocktitle\@empty\else
+    {\usebeamerfont*{block title}\color{aig@title}\insertblocktitle\par}\vskip2pt
+  \fi
+  \usebeamerfont{block body}}
+\newcommand\aig@blockend{\end{tcolorbox}\par\vskip\smallskipamount}
+\setbeamertemplate{block begin}{\aig@blockbegin{}}
+\setbeamertemplate{block end}{\aig@blockend}
+\setbeamertemplate{block alerted begin}{\aig@blockbegin{ alerted}}
+\setbeamertemplate{block alerted end}{\aig@blockend}
+\setbeamertemplate{block example begin}{\aig@blockbegin{ example}}
+\setbeamertemplate{block example end}{\aig@blockend}
+
+\mode<all>

@@ -1,0 +1,67 @@
+% Beispiele für typische Elemente einer Arbeit (Abbildungen, Tabellen,
+% Definitionen, Sätze, Zitate). Diese Datei vor der Abgabe nicht mehr einbinden.
+
+\subsection{Abbildungen und Tabellen}
+Abbildung~\ref{fig:af} zeigt beispielhaft einen abstrakten Argumentationsgraphen~\cite{dung1995acceptability}.
+
+\begin{figure}[ht]
+  \centering
+  \begin{af}
+    \argument(a1){a_1} at (0,0)
+    \argument(a2){a_2} at (0,-2)
+    \argument(a3){a_3} at (1.75,-1)
+    \argument(a4){b} at (3.75,-1)
+    \argument(a5){c} at (5.75,-1)
+    \attack[bend right]{a1}{a2}
+    \attack[bend right]{a2}{a3}
+    \attack[bend right]{a3}{a1}
+    \attack{a3}{a4}
+    \dualattack{a4}{a5}
+    \selfattack{a5}
+    \label{af:example}
+  \end{af}
+  \caption{Der abstrakte Argumentationsgraph \afref{af:example}.}
+  \label{fig:af}
+\end{figure}
+
+Weitere Informationen zum Darstellen von Argumentationsgraphen finden sich in der
+Dokumentation des Pakets \texttt{argumentation}\footnote{\url{https://github.com/aig-hagen/tikz_argumentation}}.
+Tabelle~\ref{tab:example} ist ein Beispiel für eine Tabelle; Tabellenüberschriften stehen über der Tabelle, Bildunterschriften unter der Abbildung.
+
+\begin{table}[ht]
+  \centering
+  \caption{Komplexität einiger Entscheidungsprobleme.}
+  \label{tab:example}
+  \begin{tabular}{lcc}
+    \toprule
+    Semantik & Credulous & Skeptical \\
+    \midrule
+    grounded & P & P \\
+    preferred & NP-vollständig & $\Pi_2^P$-vollständig \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Definitionen, Sätze und Beispiele}
+Für Definitionen, Sätze, Beispiele usw.\ stellt die Klasse die Umgebungen
+\texttt{definition}, \texttt{theorem}, \texttt{proposition}, \texttt{lemma},
+\texttt{corollary}, \texttt{example}, \texttt{observation} und \texttt{remark} bereit.
+
+\begin{definition}\label{def:af}
+  Ein (abstrakter) Argumentationsgraph ist ein Tupel $\AF=(\arguments,\attacks)$, wobei
+  $\arguments$ eine endliche Menge von \emph{Argumenten} und
+  $\attacks\subseteq\arguments\times\arguments$ die \emph{Angriffsrelation} ist.
+\end{definition}
+
+\begin{example}
+  Der Graph in Abbildung~\ref{fig:af} ist ein Argumentationsgraph im Sinne von
+  Definition~\ref{def:af} mit fünf Argumenten.
+\end{example}
+
+\begin{proposition}
+  Jeder Argumentationsgraph besitzt genau eine grounded Extension.
+\end{proposition}
+
+\begin{proof}
+  Siehe~\cite{dung1995acceptability}.
+\end{proof}

@@ -1,157 +1,69 @@
-\documentclass[master,twoside,binding,palatino]{AIGpaper}
-% Please read the README.md file for additional information on the parameters and overall usage of AIGpaper
+\documentclass[master,english,palatino,twoside,binding]{AIGpaper}
+% Master's thesis at the Artificial Intelligence Group.
+% Options and commands of the class: see README.md.
 
-%%%% Package Imports %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\usepackage{graphicx}					           % enhanced support for graphics
-\usepackage{amsfonts}					           % math fonts
-\usepackage{amssymb}					           % math symbols
-\usepackage{amsmath}					           % overall enhancements to math environment
-\usepackage{amsthm}                                % for theorems and other environments
-\usepackage[macros,namestyle=math]{argumentation}  % creating argumentation frameworks and some AF related macros
+%%%% Packages %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% amsmath, amssymb, amsthm, graphicx, booktabs, caption, microtype, url and hyperref are loaded by the class.
+\usepackage[macros,namestyle=math]{argumentation} % argumentation frameworks
+%\usepackage{tikz}                                % graphics
 
-%%%% optional packages
-\usepackage{url}                            % for linking external urls
-%\usepackage{booktabs}                      % for nicer tables 
-%\usepackage[hidelinks]{hyperref}           % for automatic hyperlinks
-%\usepackage{tikz}                          % creating graphs and other structures
-
-
-%%%% Enviroments for theorems, propositions, definitions, ....
-\newtheorem{theorem}{Theorem}
-\newtheorem{proposition}{Proposition}
-\newtheorem{lemma}{Lemma}
-\newtheorem{corollary}{Corollary}
-
-\theoremstyle{definition}
-\newtheorem{definition}{Definition}
-\newtheorem{example}{Example}
-\newtheorem{observation}{Observation}
-\newtheorem*{observation*}{Observation}
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-
-
-% === set information ===
+%%%% Information on the thesis %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\title{On the Use of Placeholder Names in Example Texts}
 \author{Erika Mustermann}
-
-\title{Die Verbreitung des Begriffes \glqq{}Mustermann\grqq{} im Zusammenhang mit Beispieltexten}
-
-\degreecourse{Informatik}
+\studentid{1234567}
+\degreecourse{Computer Science}
+%\submissiondate{March 1, 2027}  % default: current month
 
 \firstreviewer{Prof.\ Dr.\ Matthias Thimm}
 \firstreviewerinfo{Artificial Intelligence Group}
-
+%\secondreviewer{Name of the second examiner}
+%\secondreviewerinfo{Research group}
 \advisor{Max Mustermann}
-\advisorinfo{Artificial Intelligence Group}
+\advisorinfo{Artificial Intelligence Group} % or external institution
 
-\englishabstract{%
-Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed diam nonumy eirmod tempor invidunt ut labore et dolore magna aliquyam erat, sed diam voluptua. At vero eos et accusam et justo duo dolores et ea rebum. Stet clita kasd gubergren, no sea takimata sanctus est Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed diam nonumy eirmod tempor invidunt ut labore et dolore magna aliquyam erat, sed diam voluptua.
-}
 \germanabstract{%
-Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed diam nonumy eirmod tempor invidunt ut labore et dolore magna aliquyam erat, sed diam voluptua. At vero eos et accusam et justo duo dolores et ea rebum. Stet clita kasd gubergren, no sea takimata sanctus est Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed diam nonumy eirmod tempor invidunt ut labore et dolore magna aliquyam erat, sed diam voluptua.
+Hier steht eine kurze Zusammenfassung der Arbeit auf Deutsch.
+}
+\englishabstract{%
+A short summary of the thesis: research question, approach and main results.
 }
 
 \begin{document}
-\pagenumbering{roman}
-\maketitle%prints the cover page  an empty page if two-sided print
+\maketitle  % title page, statement and abstracts
 
-% optional: change document language from ngerman to english
-%\selectlanguage{english}
-
-% disable tableofcontents and cleardoublepage for proposals
-\tableofcontents%
-\cleardoublepage%
-
-% list of figures
-% \listoffigures
-% \varclearpage
-
+\tableofcontents
+\cleardoublepage
+%\listoffigures
+%\cleardoublepage
 \pagenumbering{arabic}
 
+%%%% Main text %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\chapter{Introduction}
+% Motivation, research question, contributions and outline.
+The introduction motivates the topic, states the research question and the contributions
+of the thesis, and gives an outline of its structure.
 
-% ========== beginning of the actual text section ===========
+\chapter{Preliminaries}
+% Required notions and previous work, with examples.
+\section{Examples of typical elements}
+\input{example_content_en}
 
-\section{Lorem Ipsum}
-Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed diam nonumy eirmod tempor invidunt ut labore et dolore magna aliquyam erat, sed diam voluptua. At vero eos et accusam et justo duo dolores et ea rebum. Stet clita kasd gubergren, no sea takimata sanctus est Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed diam nonumy eirmod tempor invidunt ut labore et dolore magna aliquyam erat, sed diam voluptua.\\
-At vero eos et accusam et justo duo dolores et ea rebum. Stet clita kasd gubergren, no sea takimata sanctus est Lorem ipsum dolor sit amet.
+\chapter{Approach}
+% The main part: own concepts, algorithms, proofs, implementation.
 
-\section{Abbildungen und Tabellen}
-Abbildung \ref{fig:af} zeigt beispielhaft einen abstrakten Argumentationsgraphen \cite{dung1995acceptability}.
+\chapter{Evaluation}
+% Setup, execution and discussion of experiments or analysis.
 
-\begin{figure}[ht]
-    \centering
-    \begin{af}
-        \argument(a1){a_1} at (0,0)
-        \argument(a2){a_2} at (0,-2)
-        \argument(a3){a_3} at (1.75,-1)
-        \argument(a4){b} at (3.75,-1)
-        \argument(a5){c} at (5.75,-1)
+\chapter{Related Work}
+% Positioning of the thesis within the literature.
 
-        \attack[bend right]{a1}{a2}
-        \attack[bend right]{a2}{a3}
-        \attack[bend right]{a3}{a1}
-        \attack{a3}{a4}
-        \dualattack{a4}{a5}
-        \selfattack{a5}
-        \label{af:example}
-    \end{af}
-    \caption{Der abstrakte Argumentationsgraph \afref{af:example}.}
-    \label{fig:af}
-\end{figure}
+\chapter{Conclusion}
+% Summary of the results and future work.
 
-\begin{definition}
-	Ein (abstrakter) Argumentationsgraph $F$ ist ein Tupel $\AF=(\arguments,\attacks)$, wobei $\arguments$ eine endliche Menge von \emph{Argumenten} ist und $\attacks\subseteq \arguments\times\arguments$ ist die \emph{Angriffsrelation}. 
-\end{definition}
+%%%% References and appendix %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\addreferences  % ends the main text
 
-Für weitere Informationen zum Darstellen von Argumentationsgraphen, siehe\footnote{\tiny\ttfamily\url{https://github.com/aig-hagen/tikz_argumentation/blob/main/argumentation-doc.pdf}}.
-
-
-\begin{table*}[ht]
-\begin{center}
-\begin{tabular}{lll}
-\hline
-1&2&3\\
-4&5&6\\
-\hline
-\end{tabular}
-\end{center}
-\caption{Eine Tabelle.} \label{tab:t1}
-\end{table*}
-
-
-
-\subsection{Encoding Test}
-Städte, Länder, Flüsse
-
-
-\section{Propositions, Definitions, and Examples}
-For propositions and definitions please use appropriate environments.
-Here is an example for a definition.
-
-\begin{definition}
-	A deterministic finite automaton (DFA) is a tuple \( A=(Q,\Sigma,\delta,q_0,F) \) consisting of
-	\begin{itemize}
-		\item a finite set of states \( Q \),
-		\item a finite alphabet \( \Sigma \),
-		\item a transition function \( \delta:Q\times\Sigma\to Q \), 
-		\item a start state \( q_0 \in Q \), and
-		\item a set of accepting states \( F \subseteq Q \).
-	\end{itemize}
-\end{definition}
-
-Here is an example for a proposition.
-
-\begin{proposition}
-	The problem of deciding whether a Turing machine halts for an input string is undecidable.
-\end{proposition}
-
-Examples can be made with the example environment.
-
-\begin{example}
-	Content of the example environment.
-\end{example}
-
-% References
-\cleardoublepage
-\addreferences
+%\appendix
+%\chapter{Additional Proofs}
 
 \end{document}

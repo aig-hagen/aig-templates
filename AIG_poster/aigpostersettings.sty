@@ -1,180 +1,314 @@
-% Date:     2024/12/04
-% License:  CC BY 4.0
-\ProvidesPackage{aigpostersettings}
-\usepackage{xcolor}
+%*******************************************************************************
+%  aigpostersettings.sty
+%
+%  tikzposter style of the Artificial Intelligence Group (Lehrstuhl fuer
+%  Kuenstliche Intelligenz), FernUniversitaet in Hagen.
+%  Usage: \usepackage{aigpostersettings} after \documentclass{tikzposter}.
+%
+%  Date:     2026/12/16
+%  License:  CC BY 4.0
+%*******************************************************************************
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{aigpostersettings}[2026/12/16 v2.1 AIG poster style]
 
-%Colors
+\RequirePackage[T1]{fontenc}
+\RequirePackage[sfdefault]{FiraSans}  % same fonts as the beamer theme
+\RequirePackage{newtxsf}
+\RequirePackage{xcolor}
+\RequirePackage{graphicx}
+\RequirePackage{booktabs}
+\RequirePackage{xparse}
+\RequirePackage{fontawesome5}         % icons for block titles
+\RequirePackage[nolinks]{qrcode}      % nolinks: the code is drawn at the start of the document
+\usetikzlibrary{calc,shadows,arrows.meta}
 
+%--- Colours (as in the beamer theme) ------------------------------------------
+\definecolor{aigblue}{RGB}{0,76,151}
+\definecolor{aigyellow}{RGB}{210,149,81}   % ochre accent
+\definecolor{aiggray}{RGB}{100,100,100}
 
-\definecolorstyle{aigpostercolor} 
-{\definecolor{aigyellow}{RGB}{210,149,81}
-	\definecolor{aigblue}{RGB}{0,76,151}
-	\definecolor{examplegreen}{RGB}{30,161,6}}
-	{
-	% Background Colors
-	\colorlet{backgroundcolor}{white}%{aigblue!30!white}
-	\colorlet{framecolor}{white}
-	% Title Colors
-	\colorlet{titlefgcolor}{white}
-	\colorlet{titlebgcolor}{aigblue}
-	% Block Colors
-	\colorlet{blocktitlebgcolor}{aigblue}
-	\colorlet{blocktitlefgcolor}{white}
-	\colorlet{blockbodybgcolor}{aigblue!20!white}
-	\colorlet{blockbodyfgcolor}{black}
-	% Innerblock Colors
-	\colorlet{innerblocktitlebgcolor}{white}
-	\colorlet{innerblocktitlefgcolor}{aigblue}
-	\colorlet{innerblockbodybgcolor}{white}
-	\colorlet{innerblockbodyfgcolor}{black}
+\definecolorstyle{aig}{}{%
+  \colorlet{backgroundcolor}{black!4}
+  \colorlet{framecolor}{black!4}
+  \colorlet{titlefgcolor}{white}
+  \colorlet{titlebgcolor}{aigblue}
+  \colorlet{blocktitlefgcolor}{aigblue}
+  \colorlet{blocktitlebgcolor}{white}
+  \colorlet{blockbodyfgcolor}{black!85}
+  \colorlet{blockbodybgcolor}{white}
+  \colorlet{innerblocktitlefgcolor}{aigblue}
+  \colorlet{innerblocktitlebgcolor}{aigblue!6}
+  \colorlet{innerblockbodyfgcolor}{black!85}
+  \colorlet{innerblockbodybgcolor}{aigblue!6}
+  \colorlet{notefgcolor}{black!85}
+  \colorlet{notebgcolor}{aigyellow!15}
+  \colorlet{notefrcolor}{aigyellow}
 }
 
-%Background
+%--- Poster information ----------------------------------------------------------
+% tikzposter puts the title into a \scalebox, which prevents line breaks
+\renewcommand\title[1]{\gdef\@title{#1}}
 
-\definebackgroundstyle{aigposterback}{
-\draw[draw=white, line width=0pt, bottom color = backgroundcolor, top color=backgroundcolor](bottomleft) rectangle (topright);
-\draw[draw=aigblue, line width=0pt, bottom color=titlebgcolor, top color=titlebgcolor] (bottomleft) rectangle ($(bottomleft)+(\textwidth,4)$);
-\draw[draw=none, line width=0pt, bottom color=white, top color=white] (bottomleft) rectangle ($(bottomleft)+(\textwidth,1)$);
+% \posterlogos{<further logos>}: e.g. logos of project partners (shown left of
+%   the FernUniversitaet and AIG logos)
+% \postercontact{<text>}, \posterevent{<text>}: shown in the footer
+% \posterqr{<URL>}{<caption>}: QR code in the footer, e.g. link to paper or code
+% \postermotif{<motif>}: background pattern of the header: argumentation
+%   (default), logic, beliefchange, learning, inconsistency or none
+% \posterstripe: adds an ochre stripe along the left edge
+\newcommand*\aig@logos{}
+\newcommand*\aig@contact{}
+\newcommand*\aig@event{}
+\newcommand*\aig@qrurl{}
+\newcommand*\aig@qrcaption{}
+\newcommand*\aig@motif{argumentation}
+\newif\ifaig@stripe
+\newcommand\posterlogos[1]{\def\aig@logos{#1}}
+\newcommand\postercontact[1]{\def\aig@contact{#1}}
+\newcommand\posterevent[1]{\def\aig@event{#1}}
+\newcommand\posterqr[2]{\def\aig@qrurl{#1}\def\aig@qrcaption{#2}}
+\newcommand\postermotif[1]{\def\aig@motif{#1}}
+\newcommand\posterstripe{\aig@stripetrue}
+
+%--- Layout dimensions -----------------------------------------------------------
+% inner padding of title and blocks (title text and block text are aligned)
+\newlength\aigpadding \setlength\aigpadding{8mm}
+% height of the footer; leave this space free at the bottom of the columns
+\newlength\aigfooterheight \setlength\aigfooterheight{0.065\textheight}
+% unit for the header motifs and the footer, relative to the paper size
+\newlength\aig@u \setlength\aig@u{\dimexpr\textwidth/60\relax}
+
+%--- Header motifs ---------------------------------------------------------------
+% All motifs are drawn in white with low opacity on the blue header band, in a
+% coordinate system whose origin is the bottom left corner of the band.
+% \aig@bandh: height of the band.
+\newlength\aig@bandh
+
+% argumentation: network of arguments and attacks; arguments lie on a staggered
+% grid with small random offsets so that they never come too close
+\def\aig@motif@argumentation{%
+  \pgfmathsetlengthmacro\aig@nr{min(0.8*\aig@u,0.1*\aig@bandh)}% radius of arguments
+  \edef\aig@al{\the\dimexpr0.8\aig@u\relax}% arrow tip length (must expand to a dimension)
+  \foreach \c in {0,...,10}{%
+    \foreach \r in {0,1,2}{%
+      \pgfmathsetmacro\aig@px{(\c+0.5+0.5*mod(\r,2)+0.18*rand)/11}%
+      \pgfmathsetmacro\aig@py{(\r+0.5+0.08*rand)/3}%
+      \coordinate (aig-\c-\r) at (\aig@px\textwidth,\aig@py\aig@bandh);
+      \draw (aig-\c-\r) circle (\aig@nr);
+    }}%
+  \foreach \c [evaluate=\c as \d using int(\c+1)] in {0,...,10}{%
+    \foreach \r [evaluate=\r as \s using int(\r+1)] in {0,1,2}{%
+      \pgfmathtruncatemacro\aig@a{rnd<0.6}%
+      \pgfmathtruncatemacro\aig@b{rnd<0.45}%
+      \pgfmathtruncatemacro\aig@dir{rnd<0.5}%
+      \ifnum\aig@a=1 \ifnum\c<10
+        \ifnum\aig@dir=1 \draw[aig@attack] (aig-\c-\r) -- (aig-\d-\r);
+        \else \draw[aig@attack] (aig-\d-\r) -- (aig-\c-\r);\fi
+      \fi\fi
+      \ifnum\aig@b=1 \ifnum\r<2
+        \ifnum\aig@dir=1 \draw[aig@attack] (aig-\c-\r) -- (aig-\c-\s);
+        \else \draw[aig@attack] (aig-\c-\s) -- (aig-\c-\r);\fi
+      \fi\fi
+    }}}
+\tikzset{aig@attack/.style={-{Stealth[length=\aig@al]},shorten <=\aig@nr,shorten >=\aig@nr}}
+
+% logic: logical symbols
+\def\aig@motif@logic{%
+  \foreach \sym [count=\k] in {\wedge,\vee,\neg,\rightarrow,\models,\forall,\vdash,
+      \exists,\leftrightarrow,\top,\bot,\wedge,\neg,\models,\vee,\forall,\rightarrow,\exists}{%
+    \pgfmathsetmacro\aig@px{(\k-0.5)/18+0.015*rand}%
+    \pgfmathsetmacro\aig@py{0.2+0.6*rnd}%
+    \pgfmathsetmacro\aig@rot{25*rand}%
+    \pgfmathsetmacro\aig@size{(3+2*rnd)*\aig@u}%
+    \node[rotate=\aig@rot,inner sep=0pt,font=\fontsize{\aig@size}{\aig@size}\selectfont]
+      at (\aig@px\textwidth,\aig@py\aig@bandh) {$\sym$};
+  }}
+
+% beliefchange: systems of spheres (nested plausibility orderings)
+\def\aig@motif@beliefchange{%
+  \foreach \k in {0,...,8}{%
+    \pgfmathsetmacro\aig@px{(\k+0.5)/9+0.02*rand}%
+    \pgfmathsetmacro\aig@py{0.3+0.4*rnd}%
+    \foreach \rr in {1,2,3}{%
+      \draw (\aig@px\textwidth,\aig@py\aig@bandh) circle (\rr*1.1\aig@u);}
+    \fill (\aig@px\textwidth,\aig@py\aig@bandh) circle (0.35\aig@u);
+    \draw[dashed] ($(\aig@px\textwidth,\aig@py\aig@bandh)+(1.6\aig@u,-0.8\aig@u)$) circle (1.8\aig@u);
+  }}
+
+% learning: layered neural network
+\def\aig@motif@learning{%
+  \foreach \c [evaluate=\c as \n using {int(3+mod(\c,2))}] in {0,...,11}{%
+    \foreach \j in {1,...,\n}{%
+      \coordinate (aig-\c-\j) at ({(\c+0.5)/12*\textwidth},{\j/(\n+1)*\aig@bandh});
+      \fill (aig-\c-\j) circle (0.6\aig@u);
+    }}%
+  \foreach \c [evaluate=\c as \n using {int(3+mod(\c,2))},
+               evaluate=\c as \d using int(\c+1),
+               evaluate=\c as \m using {int(3+mod(\c+1,2))}] in {0,...,10}{%
+    \foreach \j in {1,...,\n}{\foreach \i in {1,...,\m}{\draw (aig-\c-\j) -- (aig-\d-\i);}}}}
+
+% inconsistency: minimal inconsistent sets (overlapping sets with a
+% contradiction) alternating with measurement dials
+\def\aig@motif@inconsistency{%
+  \pgfmathsetlengthmacro\aig@s{min(1.2*\aig@u,0.17*\aig@bandh)}%
+  \pgfmathsetmacro\aig@fs{1.3*\aig@s}%
+  \foreach \k in {0,...,7}{%
+    \pgfmathsetmacro\aig@px{(\k+0.5)/8+0.015*rand}%
+    \pgfmathsetmacro\aig@py{0.5+0.1*rand}%
+    \begin{scope}[shift={(\aig@px\textwidth,\aig@py\aig@bandh)}]
+      \ifodd\k
+        \draw (-2*\aig@s,-0.8*\aig@s) arc (180:0:2*\aig@s);
+        \foreach \t in {0,30,...,180}{\draw ($(0,-0.8*\aig@s)+(\t:1.6*\aig@s)$) -- ($(0,-0.8*\aig@s)+(\t:2*\aig@s)$);}
+        \pgfmathsetmacro\aig@ang{25+130*rnd}%
+        \draw ($(0,-0.8*\aig@s)$) -- ($(0,-0.8*\aig@s)+(\aig@ang:1.5*\aig@s)$);
+        \fill (0,-0.8*\aig@s) circle (0.2*\aig@s);
+      \else
+        \draw (-0.65*\aig@s,0) circle (\aig@s);
+        \draw (0.65*\aig@s,0) circle (\aig@s);
+        \node[inner sep=0pt,font=\fontsize{\aig@fs}{\aig@fs}\selectfont] at (0,0) {$\bot$};
+      \fi
+    \end{scope}
+  }}
+
+\def\aig@motif@none{}
+
+\newcommand\aig@drawmotif{%
+  \setlength\aig@bandh{\dimexpr0.5\textheight-\titleposbottom\relax}%
+  \begin{scope}
+    \clip (-0.5\textwidth,\titleposbottom) rectangle (0.5\textwidth,0.5\textheight);
+    \begin{scope}[shift={(-0.5\textwidth,\titleposbottom)},draw=white,fill=white,
+        text=white,opacity=0.08,line width=0.1\aig@u]
+      \pgfmathsetseed{4}%
+      \@ifundefined{aig@motif@\aig@motif}%
+        {\PackageWarning{aigpostersettings}{Unknown motif `\aig@motif'}}%
+        {\csname aig@motif@\aig@motif\endcsname}%
+    \end{scope}
+  \end{scope}}
+
+%--- Title ---------------------------------------------------------------------
+% Blue band over the full width with motif and an ochre line below. The logos
+% sit on a white tab that hangs down from the top edge of the poster.
+\newcommand\aig@logocontent{%
+  \aig@logos
+  \ifx\aig@logos\@empty\else\hspace{1.5cm}\fi
+  \includegraphics[height=2.3cm]{figures/Uni_hagen_logo.png}\hspace{1.5cm}%
+  \includegraphics[height=2.5cm]{figures/logoaig2025_transparent.png}}
+\newcommand\aig@drawtab{%
+  % measure the tab, then draw the white shape (rounded at the bottom, with a
+  % shadow) and the logos on top
+  \node[anchor=north east,inner xsep=12mm,inner ysep=10mm,opacity=0] (aigtab)
+    at (0.5\TP@visibletextwidth,0.5\textheight) {\aig@logocontent};
+  \fill[white,rounded corners=6mm,drop shadow={opacity=0.3,shadow xshift=1.5mm,shadow yshift=-1.5mm}]
+    ($(aigtab.north west)+(0,10mm)$) -- (aigtab.south west) --
+    (aigtab.south east) -- ($(aigtab.north east)+(0,10mm)$) -- cycle;
+  \node at (aigtab.center) {\aig@logocontent};
 }
-
-
-%Title with one Logo
-
-\definetitlestyle{aigpostertitle1}{width=\paperwidth, roundedcorners=0, linewidth=5pt, innersep=5pt,
-	titletotopverticalspace=10mm, titletoblockverticalspace=30mm
-}{
-\begin{scope}[line width=0pt, rounded corners=\titleroundedcorners]
-	\draw[color=blocktitlebgcolor, fill=titlebgcolor]
-	(\titleposleft,\titleposbottom) rectangle (\titleposright,\titlepostop);
-\end{scope}
+\definetitlestyle{aig}{width=\TP@visibletextwidth, roundedcorners=0, linewidth=0pt,
+  innersep=\aigpadding, titletotopverticalspace=10mm, titletoblockverticalspace=22mm,
+  titlegraphictotitledistance=0pt}{%
+  \fill[titlebgcolor] (-0.5\textwidth,\titleposbottom) rectangle (0.5\textwidth,0.5\textheight);
+  \aig@drawmotif
+  \fill[aigyellow] (-0.5\textwidth,\titleposbottom) rectangle (0.5\textwidth,\titleposbottom-5mm);
+  \aig@drawtab
 }
-
-\makeatletter
+\newlength\aig@titlew
 \renewcommand\TP@maketitle{%
-	\begin{minipage}{0.7\linewidth}
-		\centering
-		\color{titlefgcolor}
-		\vspace*{0.7em}
-		{\huge \@author \par}
-		\vspace*{0.8em}
-		{\bfseries \Huge \sc \@title \par}
-		\vspace*{1.5em}
-		{\LARGE \@institute}
-	\end{minipage}%
-	\hfill
-	\begin{minipage}{0.3\linewidth}
-		\centering
-		\includegraphics[scale=0.9]{figures/logoaig2025_white.png}
-	\end{minipage}
+  \setlength\aig@titlew{\TP@titlewidth-2\TP@titleinnersep}%
+  \begin{minipage}[c]{0.6\aig@titlew}
+    \raggedright
+    \vspace{0.4em}
+    {\color{titlefgcolor}\bfseries\Huge \@title\par}
+    \vspace{0.6em}
+    {\color{titlefgcolor}\LARGE \@author\par}
+    \vspace{0.3em}
+    {\color{white!80!aigblue}\Large \@institute\par}
+    \vspace{0.6em}
+  \end{minipage}%
+  \hfill
 }
 
-%Title with two Logos
-\iffalse
-\definetitlestyle{aigpostertitle2}{width=\paperwidth, roundedcorners=0, linewidth=5pt, innersep=5pt,
-	titletotopverticalspace=10mm, titletoblockverticalspace=30mm
-}{
-\begin{scope}[line width=0pt, rounded corners=\titleroundedcorners]
-	\draw[color=blocktitlebgcolor, fill=titlebgcolor]
-	(\titleposleft,\titleposbottom) rectangle (\titleposright,\titlepostop);
-\end{scope}
+%--- Blocks ------------------------------------------------------------------------
+% Blocks are white cards with a coloured top edge and a light shadow on a light
+% grey background.
+% \aig@card{<top colour>}{<body colour>}
+\newcommand\aig@card[2]{%
+  \ifBlockHasTitle
+    \fill[#2,drop shadow={opacity=0.2,shadow xshift=1.5mm,shadow yshift=-1.5mm}]
+      (blockbody.south west) rectangle (blocktitle.north east);
+    \fill[#1] (blocktitle.north west) rectangle ($(blocktitle.north east)+(0,-3mm)$);
+  \else
+    \fill[#2,drop shadow={opacity=0.2,shadow xshift=1.5mm,shadow yshift=-1.5mm}]
+      (blockbody.south west) rectangle (blockbody.north east);
+    \fill[#1] (blockbody.north west) rectangle ($(blockbody.north east)+(0,-3mm)$);
+  \fi}
+\defineblockstyle{aig}{titlewidthscale=1, bodywidthscale=1, titleleft,
+  titleoffsetx=0pt, titleoffsety=0pt, bodyoffsetx=0pt, bodyoffsety=0pt,
+  bodyverticalshift=0pt, roundedcorners=0, linewidth=0pt,
+  titleinnersep=\aigpadding, bodyinnersep=\aigpadding}{\aig@card{aigblue}{white}}
+% block for the key message: ochre top edge, light ochre background
+\defineblockstyle{aigkey}{titlewidthscale=1, bodywidthscale=1, titleleft,
+  titleoffsetx=0pt, titleoffsety=0pt, bodyoffsetx=0pt, bodyoffsety=0pt,
+  bodyverticalshift=0pt, roundedcorners=0, linewidth=0pt,
+  titleinnersep=\aigpadding, bodyinnersep=\aigpadding}{\aig@card{aigyellow}{aigyellow!12}}
+
+% \keyblock[<options>]{<title>}{<text>}: block for the key message
+\newcommand\keyblock[3][]{%
+  \useblockstyle{aigkey}\block[#1]{#2}{#3}\useblockstyle{aig}}
+
+% \nblock[<icon>]{<title>}{<text>}: numbered block; <icon> is the name of a
+% Font Awesome icon, e.g. lightbulb, cogs, chart-bar, flag-checkered, book
+\newcounter{aigblock}
+\newcommand\aig@blocknumber[1]{%
+  \tikz[baseline=(n.base)]\node[circle,fill=aigyellow,text=white,inner sep=0pt,
+    minimum size=1.4em,font=\bfseries](n){#1};\hspace{0.4em}}
+\NewDocumentCommand\nblock{o m m}{%
+  \stepcounter{aigblock}%
+  \block{\aig@blocknumber{\theaigblock}\IfValueT{#1}{\faIcon{#1}\hspace{0.4em}}#2}{#3}}
+
+\defineinnerblockstyle{aig}{titlewidthscale=1, bodywidthscale=1, titlecenter,
+  titleoffsetx=0pt, titleoffsety=0pt, bodyoffsetx=0pt, bodyoffsety=0pt,
+  bodyverticalshift=0pt, roundedcorners=0, linewidth=0pt,
+  titleinnersep=5mm, bodyinnersep=5mm}{%
+  \fill[innerblockbodybgcolor] (innerblockbody.south west) rectangle (innerblockbody.north east);
+  \ifInnerblockHasTitle
+    \fill[innerblocktitlebgcolor] (innerblocktitle.south west) rectangle (innerblocktitle.north east);
+  \fi
 }
 
-\makeatletter
-\renewcommand\TP@maketitle{%
-    \begin{minipage}{0.2\linewidth}
-		\centering
-		\includegraphics[width=0.19\paperwidth]{figures/logoaig2025_white.png}
-	\end{minipage}
-	\begin{minipage}{0.6\linewidth}
-		\centering
-		\color{titlefgcolor}
-		\vspace*{0.7em}
-		{\huge \@author \par}
-		\vspace*{0.8em}
-		{\bfseries \Huge \sc \@title \par}
-		\vspace*{1.5em}
-		{\LARGE \@institute}
-	\end{minipage}%	
-	\begin{minipage}{0.2\linewidth}
-			\centering
-			\includegraphics[width=0.19\paperwidth]{figures/logoaig2025_white.png}
-		\end{minipage}
+%--- Background with footer ----------------------------------------------------
+% Footer: blue band with contact and event on the left and the QR code (on
+% white) on the right.
+\newlength\aig@x
+\newcommand\aig@footer{%
+  \setlength\aig@x{\dimexpr(\textwidth-\TP@visibletextwidth)/2+\aigpadding\relax}%
+  \fill[aigblue] (bottomleft) rectangle ($(bottomleft)+(\textwidth,\aigfooterheight)$);
+  \fill[aigyellow] ($(bottomleft)+(0,\aigfooterheight)$) rectangle ($(bottomleft)+(\textwidth,\aigfooterheight+2mm)$);
+  \node[anchor=west, align=left, text=white, font=\large]
+    at ($(bottomleft)+(\aig@x,0.5\aigfooterheight)$)
+    {\aig@contact\ifx\aig@event\@empty\else\\\aig@event\fi};
+  \ifx\aig@qrurl\@empty\else
+    \node[anchor=east, align=right, text=white, font=\normalsize]
+      at ($(bottomleft)+(\textwidth-\aig@x,0.5\aigfooterheight)$)
+      {\begin{tabular}{@{}r@{\hspace{1em}}c@{}}
+         \aig@qrcaption &
+         \setlength\fboxsep{2mm}\colorbox{white}{\color{black}\qrcode[height=0.62\aigfooterheight]{\aig@qrurl}}
+       \end{tabular}};
+  \fi
 }
-\fi
-
-%Title with three Logos (not done)
-\iffalse
-\definetitlestyle{aigpostertitle3}{width=\paperwidth, roundedcorners=0, linewidth=5pt, innersep=5pt,
-	titletotopverticalspace=10mm, titletoblockverticalspace=30mm
-}{
-\begin{scope}[line width=0pt, rounded corners=\titleroundedcorners]
-	\draw[color=blocktitlebgcolor, fill=titlebgcolor]
-	(\titleposleft,\titleposbottom) rectangle (\titleposright,\titlepostop);
-\end{scope}
+\definebackgroundstyle{aig}{%
+  \fill[backgroundcolor] (bottomleft) rectangle (topright);
+  \ifaig@stripe
+    \fill[aigyellow] (bottomleft) rectangle ($(bottomleft)+(6mm,\textheight)$);
+  \fi
+  \aig@footer
 }
 
-\makeatletter
-\renewcommand\TP@maketitle{%
-	\begin{minipage}{0.7\linewidth}
-		\centering
-		\color{titlefgcolor}
-		\vspace*{0.7em}
-		{\huge \@author \par}
-		\vspace*{0.8em}
-		{\bfseries \Huge \sc \@title \par}
-		\vspace*{1.5em}
-		{\LARGE \@institute}
-	\end{minipage}%
-	\hfill
-	\begin{minipage}{0.3\linewidth}
-		\centering
-		\includegraphics[width=0.15\paperwidth]{figures/logoaig2025_white.png} \includegraphics[width=0.15\paperwidth]{figures/logoaig2025_white.png}
-		\includegraphics[width=0.15\paperwidth]{figures/logoaig2025_white.png}
-	\end{minipage}
-}
-\fi
-%Blocks, 1 Blue and 1 Yellow Version for better variation and readability
+%--- Use the AIG styles --------------------------------------------------------
+\usecolorstyle{aig}
+\usetitlestyle{aig}
+\useblockstyle{aig}
+\useinnerblockstyle{aig}
+\usebackgroundstyle{aig}
+\tikzposterlatexaffectionproofoff
 
-\defineblockstyle{aigposterblockB}{
-titlewidthscale=1, bodywidthscale=1,titleleft,
-titleoffsetx=0pt, titleoffsety=0pt, bodyoffsetx=0mm, bodyoffsety=15mm,
-bodyverticalshift=10mm, roundedcorners=0, linewidth=2pt,
-titleinnersep=6mm, bodyinnersep=1cm
-}{
-\draw[color=aigblue, fill=blockbodybgcolor,
-rounded corners=\blockroundedcorners] (blockbody.south west)
-rectangle (blockbody.north east);
-\ifBlockHasTitle
-\draw[color=aigblue, fill=blocktitlebgcolor,
-rounded corners=\blockroundedcorners] (blocktitle.south west)
-rectangle (blocktitle.north east);
-\fi
-}
-
-
-\defineblockstyle{aigposterblockY}{
-titlewidthscale=1, bodywidthscale=1,titleleft, 
-titleoffsetx=0pt, titleoffsety=0pt, bodyoffsetx=0mm, bodyoffsety=15mm,
-bodyverticalshift=10mm, roundedcorners=0, linewidth=2pt,
-titleinnersep=6mm, bodyinnersep=1cm
-}{
-\draw[color=aigyellow, fill=aigyellow!30!white,
-rounded corners=\blockroundedcorners] (blockbody.south west)
-rectangle (blockbody.north east);
-\ifBlockHasTitle
-\draw[color=aigyellow, fill=aigyellow, text=aigblue, 
-rounded corners=\blockroundedcorners] (blocktitle.south west)
-rectangle (blocktitle.north east);
-\fi
-}
-
-\newcommand{\useblockstyleaigposterblockY}{\colorlet{blocktitlefgcolor}{aigblue} \useblockstyle{aigposterblockY}}
-
-\newcommand{\useblockstyleaigposterblockB}{\colorlet{blocktitlefgcolor}{white} \useblockstyle{aigposterblockB}}
-% Some highlighting options:
-\newcommand{\highlight}[1]{\colorbox{aigblue!10}{#1}}
-\newcommand{\mathhighlight}[1]{\colorbox{aigblue!10}{$\displaystyle #1$}}
-\newcommand{\darkhighlight}[1]{\colorbox{aigblue!20}{#1}}
-\newcommand{\darkmathhighlight}[1]{\colorbox{aigblue!20}{$\displaystyle #1$}}
-\newcommand{\yellowhighlight}[1]{\colorbox{aigyellow!30}{#1}}
-\newcommand{\yellowmathhighlight}[1]{\colorbox{aigyellow!30}{$\displaystyle #1$}}
+\endinput
