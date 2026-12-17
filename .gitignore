@@ -16,5 +16,4 @@
 *.vrb
 .texpadtmp/
 # compiled examples
-*.pdf
 !**/figures/*.pdf
