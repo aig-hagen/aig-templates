@@ -190,6 +190,11 @@
 % counter; definitions and examples are marked by a thin bar on the left.
 \ifaig@theorems
   \RequirePackage{thmtools}
+  % FIX: For LaTeX 2026: https://www.overleaf.com/blog/tex-live-2026-is-now-available#thmtools-siblingnumberlikesharenumber-errors
+  \@ifundefined{newcounteralias}{}{%
+      \renewcommand\thmt@autorefsetup{\@xa\def\csname\thmt@envname autorefname\@xa\endcsname\@xa{\thmt@thmname}}%
+  }
+  % END FIX
   \RequirePackage[framemethod=default]{mdframed}
   \declaretheoremstyle[spaceabove=\topsep,spacebelow=\topsep,
     headfont=\bfseries,bodyfont=\itshape,postheadspace=0.5em]{aigplain}
@@ -213,6 +218,7 @@
   \declaretheorem[style=aigdefinition,name=\aig@lang{Beobachtung}{Observation},sibling=theorem]{observation}
   \declaretheorem[style=aigdefinition,name=\aig@lang{Bemerkung}{Remark},sibling=theorem]{remark}
 \fi
+
 
 %--- Page limit ----------------------------------------------------------------
 % The main text is counted from page 1 (arabic numbering) up to the call of
